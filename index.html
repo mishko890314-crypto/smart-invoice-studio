@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Invoice Studio</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #64748b;
+      --line: #dbe4ef;
+      --blue: #2563eb;
+      --green: #119c74;
+      --orange: #f59e0b;
+      --shadow: rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #eaf2ff, var(--bg));
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    h1,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.7rem);
+      line-height: 1;
+    }
+
+    header p {
+      margin-top: 7px;
+      color: var(--muted);
+      max-width: 620px;
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
+    }
+
+    .btn.secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.95fr);
+      gap: 14px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(219, 228, 239, 0.9);
+      border-radius: 8px;
+      box-shadow: 0 20px 45px var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(248, 250, 252, 0.86);
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .form {
+      padding: 16px;
+      display: grid;
+      gap: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    input,
+    select {
+      min-height: 42px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 11px;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .items {
+      display: grid;
+      gap: 8px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr 0.8fr auto;
+      gap: 8px;
+      align-items: end;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 950;
+    }
+
+    .summary {
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .metric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 9px;
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .metric-row strong {
+      color: var(--ink);
+    }
+
+    .total {
+      display: grid;
+      gap: 5px;
+      padding: 16px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #17202a, #2563eb);
+      color: #ffffff;
+    }
+
+    .total span {
+      opacity: 0.76;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+    }
+
+    .total strong {
+      font-size: 2.3rem;
+      line-height: 1;
+    }
+
+    .invoice {
+      margin: 16px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .invoice-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-grid;
+      place-items: center;
+      min-height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    td:last-child,
+    th:last-child {
+      text-align: right;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translate(-50%, 120px);
+      background: #17202a;
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.22);
+      transition: transform 180ms ease;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 880px) {
+      header,
+      .layout,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+
+      .item-row {
+        grid-template-columns: 1fr 0.7fr 0.8fr auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 18px, 1180px);
+        padding: 12px 0;
+      }
+
+      .item-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .icon-btn {
+        width: 100%;
+      }
+
+      .invoice-top {
+        display: grid;
+      }
+
+      table {
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Smart Invoice Studio</h1>
+        <p>Create a client-ready invoice with live totals, tax, discounts, status tracking, and saved draft data.</p>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" id="loadDemo" type="button">Load Demo</button>
+        <button class="btn secondary" id="reset" type="button">Reset</button>
+        <button class="btn" id="save" type="button">Save Draft</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Invoice Details</h2>
+          <button class="btn secondary" id="addItem" type="button">Add Item</button>
+        </div>
+        <div class="form">
+          <div class="grid">
+            <label>Client Name <input id="client" value="Northwind Studio"></label>
+            <label>Invoice Number <input id="invoiceNo" value="INV-2026-014"></label>
+            <label>Currency
+              <select id="currency">
+                <option value="€">EUR</option>
+                <option value="$">USD</option>
+                <option value="£">GBP</option>
+              </select>
+            </label>
+            <label>Status
+              <select id="status">
+                <option>Draft</option>
+                <option selected>Sent</option>
+                <option>Paid</option>
+              </select>
+            </label>
+            <label>Tax % <input id="tax" type="number" min="0" value="20"></label>
+            <label>Discount % <input id="discount" type="number" min="0" value="5"></label>
+          </div>
+          <div class="items" id="items"></div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>Live Preview</h2>
+          <span class="badge" id="statusBadge">Sent</span>
+        </div>
+        <div class="summary">
+          <div class="metric-row"><span>Subtotal</span><strong id="subtotal">€0.00</strong></div>
+          <div class="metric-row"><span>Discount</span><strong id="discountTotal">€0.00</strong></div>
+          <div class="metric-row"><span>Tax</span><strong id="taxTotal">€0.00</strong></div>
+          <div class="total"><span>Total Due</span><strong id="total">€0.00</strong></div>
+        </div>
+        <div class="invoice">
+          <div class="invoice-top">
+            <div>
+              <strong id="previewNo">INV-2026-014</strong>
+              <p id="previewClient">Northwind Studio</p>
+            </div>
+            <div>
+              <strong>Due in 14 days</strong>
+              <p id="previewStatus">Sent</p>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Service</th><th>Qty</th><th>Amount</th></tr>
+            </thead>
+            <tbody id="previewRows"></tbody>
+          </table>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div class="toast" id="toast">Saved</div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const itemsEl = $("#items");
+    const previewRows = $("#previewRows");
+    const storeKey = "smart-invoice-studio";
+    const demoItems = [
+      { name: "Landing page design", qty: 1, price: 650 },
+      { name: "Frontend implementation", qty: 1, price: 1200 },
+      { name: "QA and launch support", qty: 6, price: 45 }
+    ];
+
+    let items = loadDraft()?.items || demoItems;
+
+    function money(value) {
+      return `${$("#currency").value}${value.toFixed(2)}`;
+    }
+
+    function renderItems() {
+      itemsEl.innerHTML = "";
+      items.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <label>Service <input value="${item.name}" data-field="name"></label>
+          <label>Qty <input type="number" min="1" value="${item.qty}" data-field="qty"></label>
+          <label>Price <input type="number" min="0" value="${item.price}" data-field="price"></label>
+          <button class="icon-btn" type="button" aria-label="Remove item">×</button>
+        `;
+        row.querySelectorAll("input").forEach((input) => {
+          input.addEventListener("input", () => {
+            const field = input.dataset.field;
+            items[index][field] = field === "name" ? input.value : Number(input.value || 0);
+            renderSummary();
+          });
+        });
+        row.querySelector("button").addEventListener("click", () => {
+          items.splice(index, 1);
+          if (!items.length) items.push({ name: "New service", qty: 1, price: 0 });
+          renderItems();
+          renderSummary();
+        });
+        itemsEl.append(row);
+      });
+    }
+
+    function renderSummary() {
+      const subtotal = items.reduce((sum, item) => sum + Number(item.qty || 0) * Number(item.price || 0), 0);
+      const discount = subtotal * Number($("#discount").value || 0) / 100;
+      const taxable = subtotal - discount;
+      const tax = taxable * Number($("#tax").value || 0) / 100;
+      const total = taxable + tax;
+
+      $("#subtotal").textContent = money(subtotal);
+      $("#discountTotal").textContent = `-${money(discount)}`;
+      $("#taxTotal").textContent = money(tax);
+      $("#total").textContent = money(total);
+      $("#previewNo").textContent = $("#invoiceNo").value || "INV-000";
+      $("#previewClient").textContent = $("#client").value || "Client";
+      $("#previewStatus").textContent = $("#status").value;
+      $("#statusBadge").textContent = $("#status").value;
+
+      previewRows.innerHTML = "";
+      items.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${item.name || "Service"}</td><td>${item.qty || 0}</td><td>${money((item.qty || 0) * (item.price || 0))}</td>`;
+        previewRows.append(tr);
+      });
+    }
+
+    function draftData() {
+      return {
+        client: $("#client").value,
+        invoiceNo: $("#invoiceNo").value,
+        currency: $("#currency").value,
+        status: $("#status").value,
+        tax: $("#tax").value,
+        discount: $("#discount").value,
+        items
+      };
+    }
+
+    function loadDraft() {
+      try {
+        return JSON.parse(localStorage.getItem(storeKey));
+      } catch {
+        return null;
+      }
+    }
+
+    function applyDraft(draft) {
+      if (!draft) return;
+      $("#client").value = draft.client || "";
+      $("#invoiceNo").value = draft.invoiceNo || "";
+      $("#currency").value = draft.currency || "€";
+      $("#status").value = draft.status || "Draft";
+      $("#tax").value = draft.tax || 0;
+      $("#discount").value = draft.discount || 0;
+      items = draft.items?.length ? draft.items : demoItems;
+      renderItems();
+      renderSummary();
+    }
+
+    function showToast(message) {
+      $("#toast").textContent = message;
+      $("#toast").classList.add("show");
+      setTimeout(() => $("#toast").classList.remove("show"), 1300);
+    }
+
+    document.querySelectorAll("input, select").forEach((input) => input.addEventListener("input", renderSummary));
+    $("#addItem").addEventListener("click", () => {
+      items.push({ name: "New service", qty: 1, price: 100 });
+      renderItems();
+      renderSummary();
+    });
+    $("#save").addEventListener("click", () => {
+      localStorage.setItem(storeKey, JSON.stringify(draftData()));
+      showToast("Draft saved locally");
+    });
+    $("#loadDemo").addEventListener("click", () => {
+      items = structuredClone(demoItems);
+      renderItems();
+      renderSummary();
+      showToast("Demo loaded");
+    });
+    $("#reset").addEventListener("click", () => {
+      localStorage.removeItem(storeKey);
+      location.reload();
+    });
+
+    applyDraft(loadDraft());
+    renderItems();
+    renderSummary();
+  </script>
+</body>
+</html>
